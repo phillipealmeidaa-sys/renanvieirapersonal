@@ -718,9 +718,21 @@ async function antesDepois(sl, meu) {  // cada antes e depois aparece sozinho, g
   palco.innerHTML = "";
 }
 
+
+/* música do PLAY (30/11/26): refrão de "The Nights" (Avicii), escolhida pelo Phill; começa com a contagem e some devagar no fim */
+const musica = new Audio("audio/the-nights-refrao.mp3"); musica.preload = "auto"; let musicaFade = null;
+function musicaToca() {
+  try { clearInterval(musicaFade); musica.pause(); musica.currentTime = 0; musica.volume = 0.9; const p = musica.play(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+}
+function musicaPara() {
+  clearInterval(musicaFade);
+  if (musica.paused) return;
+  musicaFade = setInterval(() => { const v = musica.volume - 0.06; if (v <= 0.02) { clearInterval(musicaFade); musica.pause(); musica.volume = 0.9; } else musica.volume = v; }, 60);
+}
 async function modoShow() {
   if (rodando) return pararShow();
   const meu = ++sessao; rodando = meu;  // cada show tem o seu número: um show antigo nunca briga com o novo
+  musicaToca();
   document.body.classList.add("modo-show");
   document.querySelectorAll("img").forEach(i => { i.loading = "eager"; if (i.decode) i.decode().catch(() => {}); });  // todas as fotos prontas antes
   try { const tela = document.documentElement; if (tela.requestFullscreen && !document.fullscreenElement) tela.requestFullscreen({ navigationUI: "hide" }).catch(() => {}); } catch (e) {}
@@ -748,6 +760,7 @@ async function modoShow() {
 }
 function pararShow(terminou) {
   rodando = 0;
+  musicaPara();
   aviso(""); barra(0);
   document.querySelectorAll(".cena.on, .sl.on").forEach(c => c.classList.remove("on"));
   document.body.classList.remove("modo-show");
